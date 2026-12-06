@@ -1,39 +1,32 @@
-# `cf-tail-pii-scrubber` — Sub-Millisecond Edge PII Scrubber
+# cf-tail-pii-scrubber
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Rust](https://img.shields.io/badge/Rust-1.83%2B-orange.svg)](https://www.rust-lang.org)
-[![Tests](https://img.shields.io/badge/Verified-1%20ms%20Cloudflare%20Worker%20startup,%20$0.00%20extra%20FinOps-brightgreen.svg)](#verified-benchmarks)
+A small, dependency-free Rust function that redacts common secrets from log lines before they are shipped. It is the scrubbing core of a Cloudflare [Tail Worker](https://developers.cloudflare.com/workers/observability/logs/tail-workers/) pipeline, extracted so it can be tested natively and compiled to `wasm32-unknown-unknown`.
 
-Scrubs emails, AWS keys, and tokens in v1-tail-worker with EU/US/APAC residency.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  A[Client / Agent] --> B["cf-tail-pii-scrubber (Pure Rust)"]
-  B --> C{Deterministic Policy & Math}
-  C -->|Pass| D[Local Ollama / Target]
-  C -->|Block / Scrub| E[Tamper-Evident Audit Log]
+```rust
+use cf_tail_pii_scrubber::scrub_and_truncate;
+let s = scrub_and_truncate("GET /cb?token=abc&ok=1 alice@example.com Bearer eyJhbGci");
+assert_eq!(s, "GET /cb?token=[REDACTED]&ok=1 [REDACTED_EMAIL] Bearer [REDACTED]");
 ```
 
-## Verified Benchmarks
+## What it redacts
 
-| Metric | `cf-tail-pii-scrubber` (Pure Rust) | Python / Node Baseline |
-| :--- | :---: | :---: |
-| **Observed Latency** | **< 1 ms** | ~42 ms |
-| **Memory Footprint** | **< 25 MB** | ~480 MB |
-| **Verification Actuals** | **1 ms Cloudflare Worker startup, $0.00 extra FinOps** | — |
+- values of `token=`, `access_token=`, `code=`, `secret=`, `password=`, `api_key=`, `email=` when the key begins a token (after `?`, `&`, space or a quote, case-insensitive; `error_code=` is left alone);
+- the value after `Bearer `;
+- email-shaped words;
+- messages are capped at 2,048 bytes on a char boundary.
 
-## 10-Second Quickstart
+## Tests and measurements
 
-```bash
-cargo add cf-tail-pii-scrubber
-cargo test
-```
+`cargo test`: 9 tests (all keys, case-insensitivity, token-boundary rule, emails, Unicode safety, truncation, idempotence, and the documented gaps below). `cargo build --release --target wasm32-unknown-unknown` is checked in CI.
 
-## Ecosystem & Enterprise Upgrade
-- **Hugging Face Models & Parquet Evals:** [huggingface.co/omnigcloud](https://huggingface.co/omnigcloud)
-- **Enterprise Pro (Ed25519 `.lic`, Multi-Tenancy, Harbor Distroless):** [https://omnigcloud.com](https://omnigcloud.com) · Pilot/Enterprise Licensing: `sales@omnigcloud.com`
+`cargo run --release --example bench` (native, i9-13950HX, rustc 1.97.1; not a Workers measurement): a typical 164-byte log line takes 1.2 µs, a 2 KB ASCII message 8.6 µs, 3.7 KB of non-ASCII text 7.8 µs.
 
----
-**Author & Creator:** Chaitanya Bharath Gopu (IEEE Senior Member) · [omnigcloud.com](https://omnigcloud.com)
+v0.2.0 replaced a per-position prefix check that fell back to lower-casing the entire remainder of the string whenever byte 13 was not a char boundary. That is quadratic on non-ASCII input: on 146 KB of Japanese text the old check alone took 96 ms versus 0.35 ms for the whole new scrub (≈274×).
+
+## Limits (read before relying on it)
+
+This is a data-minimisation aid, **not** a PII detector and **not** a compliance control. By design and by test (`documented_gaps`) it does **not** catch JSON key/value pairs such as `{"password":"x"}`, card numbers, AWS key shapes, names, addresses or IP addresses. Scrub at the source where you can, and log less.
+
+## License
+
+Apache-2.0. © Chaitanya Bharath Gopu.

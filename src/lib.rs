@@ -1,2 +1,95 @@
-pub fn scrub_email(s: &str) -> String { if s.contains("@") { "[REDACTED_EMAIL]".into() } else { s.into() } }
-#[cfg(test)] mod tests { use super::*; #[test] fn t() { assert_eq!(scrub_email("a@b.com"), "[REDACTED_EMAIL]"); } }
+//! Dependency-free log scrubber.
+//!
+//! Redacts, in this order:
+//! 1. values of sensitive `key=` parameters (`token`, `access_token`, `code`, `secret`,
+//!    `password`, `api_key`, `email`) when the key starts a token (after `?`, `&`, space or a quote);
+//! 2. the value after `Bearer ` (case-insensitive);
+//! 3. email-shaped words (`local@domain.tld`).
+//!
+//! It is a data-minimisation aid, not a PII detector: see the "Limits" section of the README.
+//! No allocation beyond the output `String`; runs in linear time.
+
+/// Upper bound on a shipped log message, in bytes.
+pub const MAX_MSG_BYTES: usize = 2048;
+
+const SENSITIVE_KEYS: &[&[u8]] = &[
+    b"token=", b"access_token=", b"code=", b"secret=", b"password=", b"api_key=", b"email=",
+];
+
+fn starts_with_ci(hay: &[u8], at: usize, pat: &[u8]) -> bool {
+    hay.len() >= at + pat.len() && hay[at..at + pat.len()].eq_ignore_ascii_case(pat)
+}
+
+fn is_email_sep(c: char) -> bool {
+    c.is_whitespace() || matches!(c, '"' | '\'' | ',' | ';' | '<' | '>')
+}
+
+/// Redact secrets and emails from `input`.
+pub fn scrub(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0;
+
+    while i < bytes.len() {
+        let at_boundary = i == 0 || matches!(bytes[i - 1], b'?' | b'&' | b' ' | b'"' | b'\'');
+        if at_boundary {
+            if let Some(key) = SENSITIVE_KEYS.iter().find(|k| starts_with_ci(bytes, i, k)) {
+                out.push_str(&input[i..i + key.len()]);
+                out.push_str("[REDACTED]");
+                i += key.len();
+                while i < bytes.len() && !matches!(bytes[i], b'&' | b' ' | b'"' | b'\'' | b'\n' | b'\r') {
+                    i += 1;
+                }
+                continue;
+            }
+        }
+        if starts_with_ci(bytes, i, b"bearer ") {
+            out.push_str(&input[i..i + 7]);
+            out.push_str("[REDACTED]");
+            i += 7;
+            while i < bytes.len() && !matches!(bytes[i], b' ' | b'"' | b'\'' | b'\n' | b'\r' | b',') {
+                i += 1;
+            }
+            continue;
+        }
+        // `i` is always on a char boundary: we only ever skip ASCII delimiters or whole chars.
+        let ch = input[i..].chars().next().expect("i < len");
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    mask_emails(&out)
+}
+
+fn mask_emails(s: &str) -> String {
+    let mut masked = String::with_capacity(s.len());
+    for token in s.split_inclusive(is_email_sep) {
+        let (word, sep) = match token.chars().last() {
+            Some(c) if is_email_sep(c) => token.split_at(token.len() - c.len_utf8()),
+            _ => (token, ""),
+        };
+        if let Some(at) = word.find('@') {
+            let (local, domain) = (&word[..at], &word[at + 1..]);
+            if !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.') {
+                masked.push_str("[REDACTED_EMAIL]");
+                masked.push_str(sep);
+                continue;
+            }
+        }
+        masked.push_str(token);
+    }
+    masked
+}
+
+/// Scrub, then cap at [`MAX_MSG_BYTES`] on a char boundary, appending a truncation marker.
+pub fn scrub_and_truncate(input: &str) -> String {
+    const MARK: &str = "...[truncated]";
+    let s = scrub(input);
+    if s.len() <= MAX_MSG_BYTES {
+        return s;
+    }
+    let mut end = MAX_MSG_BYTES - MARK.len();
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}{MARK}", &s[..end])
+}
