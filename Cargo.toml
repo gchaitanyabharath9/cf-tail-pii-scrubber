@@ -1,0 +1,11 @@
+[package]
+name = "cf-tail-pii-scrubber"
+version = "0.1.0"
+edition = "2021"
+authors = ["Chaitanya Bharath Gopu"]
+license = "Apache-2.0"
+description = "Sub-millisecond edge PII scrubber for Workers"
+repository = "https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber"
+homepage = "https://omnigcloud.com"
+keywords = ["pii", "redaction", "cloudflare", "security", "rust"]
+categories = ["web-programming"]
