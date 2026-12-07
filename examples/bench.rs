@@ -34,4 +34,15 @@ fn main() {
     let new_us = time(|| { std::hint::black_box(scrub(&big)); }, 200);
     let old_us = time(|| { std::hint::black_box(prefix_check_old(&big)); }, 20);
     println!("\n{} KB non-ASCII: new scrub() {:.0} us; old prefix check alone {:.0} us ({:.0}x)", big.len() / 1024, new_us, old_us, old_us / new_us);
+
+    // Scaling: input size vs time, old (quadratic) prefix check vs current linear scrub().
+    println!("
+| KB | old us | new us |
+|---|---|---|");
+    for reps in [5usize, 10, 20, 40, 80] {
+        let b = cjk_2k.repeat(reps);
+        let n = time(|| { std::hint::black_box(scrub(&b)); }, 200);
+        let o = time(|| { std::hint::black_box(prefix_check_old(&b)); }, 10);
+        println!("| {:.1} | {:.0} | {:.1} |", b.len() as f64 / 1024.0, o, n);
+    }
 }

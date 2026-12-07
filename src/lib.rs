@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Dependency-free log scrubber.
 //!
 //! Redacts, in this order:
@@ -20,8 +21,12 @@ fn starts_with_ci(hay: &[u8], at: usize, pat: &[u8]) -> bool {
     hay.len() >= at + pat.len() && hay[at..at + pat.len()].eq_ignore_ascii_case(pat)
 }
 
-fn is_email_sep(c: char) -> bool {
-    c.is_whitespace() || matches!(c, '"' | '\'' | ',' | ';' | '<' | '>')
+fn is_local(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '.' | '_' | '%' | '+' | '-')
+}
+
+fn is_domain(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '.' | '-')
 }
 
 /// Redact secrets and emails from `input`.
@@ -60,24 +65,36 @@ pub fn scrub(input: &str) -> String {
     mask_emails(&out)
 }
 
+/// Replace each `local@domain.tld` with a marker, touching only the address itself.
+/// Linear time: every scan stops at the nearest non-address character (including another `@`).
 fn mask_emails(s: &str) -> String {
-    let mut masked = String::with_capacity(s.len());
-    for token in s.split_inclusive(is_email_sep) {
-        let (word, sep) = match token.chars().last() {
-            Some(c) if is_email_sep(c) => token.split_at(token.len() - c.len_utf8()),
-            _ => (token, ""),
-        };
-        if let Some(at) = word.find('@') {
-            let (local, domain) = (&word[..at], &word[at + 1..]);
-            if !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.') {
-                masked.push_str("[REDACTED_EMAIL]");
-                masked.push_str(sep);
-                continue;
-            }
+    let mut out = String::with_capacity(s.len());
+    let (mut last, mut search) = (0, 0);
+    while let Some(rel) = s[search..].find('@') {
+        let at = search + rel;
+        let mut start = at;
+        for (i, c) in s[last..at].char_indices().rev() {
+            if is_local(c) { start = last + i; } else { break; }
         }
-        masked.push_str(token);
+        let mut end = at + 1;
+        for (i, c) in s[at + 1..].char_indices() {
+            if is_domain(c) { end = at + 1 + i + c.len_utf8(); } else { break; }
+        }
+        while end > at + 1 && matches!(s.as_bytes()[end - 1], b'.' | b'-') {
+            end -= 1; // a trailing sentence period is not part of the domain
+        }
+        let domain = &s[at + 1..end];
+        if start < at && domain.contains('.') && !domain.starts_with('.') {
+            out.push_str(&s[last..start]);
+            out.push_str("[REDACTED_EMAIL]");
+            last = end;
+            search = end;
+        } else {
+            search = at + 1;
+        }
     }
-    masked
+    out.push_str(&s[last..]);
+    out
 }
 
 /// Scrub, then cap at [`MAX_MSG_BYTES`] on a char boundary, appending a truncation marker.

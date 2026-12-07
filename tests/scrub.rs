@@ -49,3 +49,19 @@ use cf_tail_pii_scrubber::*;
     assert!(scrub("card 4111111111111111").contains("4111111111111111"), "card numbers are not detected");
     assert!(scrub("AKIAIOSFODNN7EXAMPLE").contains("AKIA"), "AWS key shapes are not detected");
 }
+
+#[test] fn email_inside_a_url_does_not_swallow_the_url() {
+    assert_eq!(scrub("POST /reset?token=abc&user=alice@example.com 302"),
+               "POST /reset?token=[REDACTED]&user=[REDACTED_EMAIL] 302");
+}
+#[test] fn email_with_trailing_period_and_unicode_local_part() {
+    assert_eq!(scrub("contact bob@example.org."), "contact [REDACTED_EMAIL].");
+    assert_eq!(scrub("ユーザー@example.jp failed"), "[REDACTED_EMAIL] failed");
+}
+#[test] fn bare_at_signs_are_left_alone() {
+    assert_eq!(scrub("@everyone a@b @@ x@y"), "@everyone a@b @@ x@y");
+}
+#[test] fn many_at_signs_stay_fast_and_safe() {
+    let s = "a@".repeat(50_000);
+    let _ = scrub(&s);
+}

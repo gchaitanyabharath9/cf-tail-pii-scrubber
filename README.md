@@ -17,11 +17,21 @@ assert_eq!(s, "GET /cb?token=[REDACTED]&ok=1 [REDACTED_EMAIL] Bearer [REDACTED]"
 
 ## Tests and measurements
 
-`cargo test`: 9 tests (all keys, case-insensitivity, token-boundary rule, emails, Unicode safety, truncation, idempotence, and the documented gaps below). `cargo build --release --target wasm32-unknown-unknown` is checked in CI.
+`cargo test`: 13 tests (all keys, case-insensitivity, token-boundary rule, emails inside URLs and with trailing punctuation, Unicode safety, truncation, idempotence, a many-`@` stress input, and the documented gaps below). The crate has `#![forbid(unsafe_code)]` and no dependencies. `cargo build --release --target wasm32-unknown-unknown` is checked in CI. `cargo run --example demo` prints before/after for realistic lines.
 
-`cargo run --release --example bench` (native, i9-13950HX, rustc 1.97.1; not a Workers measurement): a typical 164-byte log line takes 1.2 µs, a 2 KB ASCII message 8.6 µs, 3.7 KB of non-ASCII text 7.8 µs.
+`cargo run --release --example bench` (native, i9-13950HX, rustc 1.97.1; not a Workers measurement; median of 5 runs):
 
-v0.2.0 replaced a per-position prefix check that fell back to lower-casing the entire remainder of the string whenever byte 13 was not a char boundary. That is quadratic on non-ASCII input: on 146 KB of Japanese text the old check alone took 96 ms versus 0.35 ms for the whole new scrub (≈274×).
+| input | bytes | Rust | Python `re` baseline | ratio |
+| :--- | ---: | ---: | ---: | ---: |
+| typical log line | 164 | 0.44 µs | 15.9 µs | 36x |
+| 2 KB ASCII message | 2,025 | 5.9 µs | 163 µs | 28x |
+| 3.7 KB non-ASCII message | 3,740 | 5.8 µs | 155 µs | 27x |
+
+`bench/scrub_baseline.py` is the Python baseline (comparable rules, not byte-identical). Timings on a shared dev machine vary run to run; ratios are the point.
+
+![Rust vs Python per call](docs/img/post3-fig4-bench.png)
+
+v0.2.0 replaced a per-position prefix check that fell back to lower-casing the entire remainder of the string whenever byte 13 was not a char boundary. That is quadratic on non-ASCII input (2x the input, about 4x the time): on 146 KB of Japanese text the old check alone took 0.1 to 0.3 s per call depending on the run, versus about 0.3 to 0.5 ms for the whole new scrub. v0.2.1 additionally fixes the email masker so it replaces only the address, not the whole URL it appears in.
 
 ## Limits (read before relying on it)
 
