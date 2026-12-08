@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "cf-tail-pii-scrubber"
+abstract: "Edge PII and secret scrubber for Cloudflare Tail Workers (Rust, wasm32)."
+version: "0.2.1"
+license: Apache-2.0
+repository-code: "https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber"
+authors:
+  - family-names: Gopu
+    given-names: Chaitanya Bharath
+    orcid: "https://orcid.org/0009-0004-2511-3850"

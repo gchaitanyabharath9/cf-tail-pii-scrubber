@@ -37,6 +37,10 @@ v0.2.0 replaced a per-position prefix check that fell back to lower-casing the e
 
 This is a data-minimisation aid, **not** a PII detector and **not** a compliance control. By design and by test (`documented_gaps`) it does **not** catch JSON key/value pairs such as `{"password":"x"}`, card numbers, AWS key shapes, names, addresses or IP addresses. Scrub at the source where you can, and log less.
 
+## Author
+
+Chaitanya Bharath Gopu ([ORCID 0009-0004-2511-3850](https://orcid.org/0009-0004-2511-3850)). To cite this tool, use [CITATION.cff](CITATION.cff).
+
 ## License
 
 Apache-2.0. © Chaitanya Bharath Gopu.
