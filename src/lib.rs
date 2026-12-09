@@ -14,7 +14,13 @@
 pub const MAX_MSG_BYTES: usize = 2048;
 
 const SENSITIVE_KEYS: &[&[u8]] = &[
-    b"token=", b"access_token=", b"code=", b"secret=", b"password=", b"api_key=", b"email=",
+    b"token=",
+    b"access_token=",
+    b"code=",
+    b"secret=",
+    b"password=",
+    b"api_key=",
+    b"email=",
 ];
 
 fn starts_with_ci(hay: &[u8], at: usize, pat: &[u8]) -> bool {
@@ -42,7 +48,9 @@ pub fn scrub(input: &str) -> String {
                 out.push_str(&input[i..i + key.len()]);
                 out.push_str("[REDACTED]");
                 i += key.len();
-                while i < bytes.len() && !matches!(bytes[i], b'&' | b' ' | b'"' | b'\'' | b'\n' | b'\r') {
+                while i < bytes.len()
+                    && !matches!(bytes[i], b'&' | b' ' | b'"' | b'\'' | b'\n' | b'\r')
+                {
                     i += 1;
                 }
                 continue;
@@ -52,7 +60,8 @@ pub fn scrub(input: &str) -> String {
             out.push_str(&input[i..i + 7]);
             out.push_str("[REDACTED]");
             i += 7;
-            while i < bytes.len() && !matches!(bytes[i], b' ' | b'"' | b'\'' | b'\n' | b'\r' | b',') {
+            while i < bytes.len() && !matches!(bytes[i], b' ' | b'"' | b'\'' | b'\n' | b'\r' | b',')
+            {
                 i += 1;
             }
             continue;
@@ -74,11 +83,19 @@ fn mask_emails(s: &str) -> String {
         let at = search + rel;
         let mut start = at;
         for (i, c) in s[last..at].char_indices().rev() {
-            if is_local(c) { start = last + i; } else { break; }
+            if is_local(c) {
+                start = last + i;
+            } else {
+                break;
+            }
         }
         let mut end = at + 1;
         for (i, c) in s[at + 1..].char_indices() {
-            if is_domain(c) { end = at + 1 + i + c.len_utf8(); } else { break; }
+            if is_domain(c) {
+                end = at + 1 + i + c.len_utf8();
+            } else {
+                break;
+            }
         }
         while end > at + 1 && matches!(s.as_bytes()[end - 1], b'.' | b'-') {
             end -= 1; // a trailing sentence period is not part of the domain

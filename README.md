@@ -1,5 +1,7 @@
 # cf-tail-pii-scrubber
 
+[![ci](https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber/actions/workflows/ci.yml/badge.svg)](https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/cf-tail-pii-scrubber.svg)](https://crates.io/crates/cf-tail-pii-scrubber) [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 A small, dependency-free Rust function that redacts common secrets from log lines before they are shipped. It is the scrubbing core of a Cloudflare [Tail Worker](https://developers.cloudflare.com/workers/observability/logs/tail-workers/) pipeline, extracted so it can be tested natively and compiled to `wasm32-unknown-unknown`.
 
 ```rust

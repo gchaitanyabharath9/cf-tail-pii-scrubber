@@ -2,6 +2,7 @@
 name = "cf-tail-pii-scrubber"
 version = "0.2.1"
 edition = "2021"
+rust-version = "1.82"
 authors = ["Chaitanya Bharath Gopu"]
 license = "Apache-2.0"
 description = "Dependency-free log scrubber (query secrets, Bearer tokens, emails) usable from Cloudflare Tail Workers compiled to WASM, or natively."
