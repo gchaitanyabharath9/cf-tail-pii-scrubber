@@ -1,6 +1,8 @@
 # cf-tail-pii-scrubber
 
 [![ci](https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber/actions/workflows/ci.yml/badge.svg)](https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/cf-tail-pii-scrubber.svg)](https://crates.io/crates/cf-tail-pii-scrubber) [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![docs.rs](https://docs.rs/cf-tail-pii-scrubber/badge.svg)](https://docs.rs/cf-tail-pii-scrubber)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gchaitanyabharath9/cf-tail-pii-scrubber/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gchaitanyabharath9/cf-tail-pii-scrubber)
 
 A small, dependency-free Rust function that redacts common secrets from log lines before they are shipped. It is the scrubbing core of a Cloudflare [Tail Worker](https://developers.cloudflare.com/workers/observability/logs/tail-workers/) pipeline, extracted so it can be tested natively and compiled to `wasm32-unknown-unknown`.
 
