@@ -1,0 +1,100 @@
+## BEFORE (unchanged clone, b462747)
+$ cargo fmt --check
+exit=0
+$ cargo clippy --all-targets -- -D warnings
+    Checking cf-tail-pii-scrubber v0.2.1 (<repo>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.39s
+exit=0
+$ cargo test
+   Compiling cf-tail-pii-scrubber v0.2.1 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.73s
+     Running unittests src\lib.rs (<target>)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\scrub.rs (<target>)
+
+running 13 tests
+test bare_at_signs_are_left_alone ... ok
+test emails ... ok
+test documented_gaps ... ok
+test key_must_start_a_token ... ok
+test keys_match_case_insensitively ... ok
+test query_params_bearer_and_email ... ok
+test truncation_is_bounded_and_char_safe ... ok
+test scrubbing_is_idempotent ... ok
+test email_with_trailing_period_and_unicode_local_part ... ok
+test every_listed_key_is_redacted ... ok
+test email_inside_a_url_does_not_swallow_the_url ... ok
+test unicode_is_preserved_and_never_panics ... ok
+test many_at_signs_stay_fast_and_safe ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests cf_tail_pii_scrubber
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+## AFTER (README and upgrade-evidence changes only; no code changed)
+$ cargo fmt --check
+exit=0
+$ cargo clippy --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+exit=0
+$ cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src\lib.rs (<target>)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\scrub.rs (<target>)
+
+running 13 tests
+test bare_at_signs_are_left_alone ... ok
+test email_inside_a_url_does_not_swallow_the_url ... ok
+test documented_gaps ... ok
+test emails ... ok
+test every_listed_key_is_redacted ... ok
+test keys_match_case_insensitively ... ok
+test scrubbing_is_idempotent ... ok
+test email_with_trailing_period_and_unicode_local_part ... ok
+test key_must_start_a_token ... ok
+test query_params_bearer_and_email ... ok
+test truncation_is_bounded_and_char_safe ... ok
+test unicode_is_preserved_and_never_panics ... ok
+test many_at_signs_stay_fast_and_safe ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests cf_tail_pii_scrubber
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+
+## AFTER re-measure on a quiet machine (README and upgrade-evidence changes only; no code changed)
+$ cargo fmt --check
+exit=0
+$ cargo clippy --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+exit=0
+$ cargo test
+     Running unittests src\lib.rs (<target>)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\scrub.rs (<target>)
+running 13 tests
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0

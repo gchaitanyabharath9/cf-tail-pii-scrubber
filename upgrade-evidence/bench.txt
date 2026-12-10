@@ -1,0 +1,117 @@
+CPU: 13th Gen Intel(R) Core(TM) i9-13950HX
+OS: Microsoft Windows 11 Pro 10.0.26300
+Toolchain: rustc 1.97.1, Python 3.14.11
+Date: 2026-12-10
+Note: quiet machine after restart; background: quant-execution-gateway ~2%. Windows CPU load (Win32_Processor.LoadPercentage, 4 samples 1 s apart) before each series: Rust bench 5,11,8,4 %; Python baseline 4,1,2 % (one sample returned empty). Release binaries were built before any series. Medians are reported in the README.
+Commands (from the repo root): cargo run --release --example bench  (5 runs);  python -I bench/scrub_baseline.py  (5 runs, C:/Python314/python.exe)
+
+### Rust run 1: cargo run --release --example bench
+| input | bytes | us/call |
+|---|---|---|
+| typical log line | 164 | 0.31 |
+| 2 KB ASCII | 2025 | 5.59 |
+| 2 KB non-ASCII | 3740 | 5.82 |
+
+146 KB non-ASCII: new scrub() 289 us; old prefix check alone 105434 us (365x)
+
+| KB | old us | new us |
+|---|---|---|
+| 18.3 | 1625 | 29.7 |
+| 36.5 | 6033 | 58.2 |
+| 73.0 | 26367 | 114.2 |
+| 146.1 | 105952 | 232.0 |
+| 292.2 | 409060 | 495.5 |
+### Rust run 2: cargo run --release --example bench
+| input | bytes | us/call |
+|---|---|---|
+| typical log line | 164 | 0.36 |
+| 2 KB ASCII | 2025 | 5.68 |
+| 2 KB non-ASCII | 3740 | 5.70 |
+
+146 KB non-ASCII: new scrub() 222 us; old prefix check alone 104569 us (470x)
+
+| KB | old us | new us |
+|---|---|---|
+| 18.3 | 1602 | 28.8 |
+| 36.5 | 5963 | 55.3 |
+| 73.0 | 25689 | 112.2 |
+| 146.1 | 102932 | 230.8 |
+| 292.2 | 406230 | 465.1 |
+### Rust run 3: cargo run --release --example bench
+| input | bytes | us/call |
+|---|---|---|
+| typical log line | 164 | 0.46 |
+| 2 KB ASCII | 2025 | 5.61 |
+| 2 KB non-ASCII | 3740 | 5.68 |
+
+146 KB non-ASCII: new scrub() 230 us; old prefix check alone 103800 us (451x)
+
+| KB | old us | new us |
+|---|---|---|
+| 18.3 | 1635 | 28.6 |
+| 36.5 | 5694 | 50.5 |
+| 73.0 | 25439 | 104.2 |
+| 146.1 | 108902 | 234.3 |
+| 292.2 | 403592 | 469.6 |
+### Rust run 4: cargo run --release --example bench
+| input | bytes | us/call |
+|---|---|---|
+| typical log line | 164 | 0.32 |
+| 2 KB ASCII | 2025 | 5.47 |
+| 2 KB non-ASCII | 3740 | 5.59 |
+
+146 KB non-ASCII: new scrub() 227 us; old prefix check alone 102973 us (453x)
+
+| KB | old us | new us |
+|---|---|---|
+| 18.3 | 1621 | 29.7 |
+| 36.5 | 6000 | 56.5 |
+| 73.0 | 26225 | 115.2 |
+| 146.1 | 104026 | 234.7 |
+| 292.2 | 408898 | 466.1 |
+### Rust run 5: cargo run --release --example bench
+| input | bytes | us/call |
+|---|---|---|
+| typical log line | 164 | 0.34 |
+| 2 KB ASCII | 2025 | 5.79 |
+| 2 KB non-ASCII | 3740 | 5.86 |
+
+146 KB non-ASCII: new scrub() 225 us; old prefix check alone 102221 us (454x)
+
+| KB | old us | new us |
+|---|---|---|
+| 18.3 | 1608 | 29.6 |
+| 36.5 | 5956 | 55.9 |
+| 73.0 | 26214 | 114.2 |
+| 146.1 | 100855 | 228.4 |
+| 292.2 | 387139 | 443.2 |
+### Python run 1: python -I bench/scrub_baseline.py
+| input | bytes | us/call (Python re) |
+|---|---|---|
+| typical log line | 164 | 16.18 |
+| 2 KB ASCII | 2025 | 161.30 |
+| 2 KB non-ASCII | 3740 | 138.40 |
+### Python run 2: python -I bench/scrub_baseline.py
+| input | bytes | us/call (Python re) |
+|---|---|---|
+| typical log line | 164 | 16.57 |
+| 2 KB ASCII | 2025 | 159.90 |
+| 2 KB non-ASCII | 3740 | 135.70 |
+### Python run 3: python -I bench/scrub_baseline.py
+| input | bytes | us/call (Python re) |
+|---|---|---|
+| typical log line | 164 | 16.56 |
+| 2 KB ASCII | 2025 | 159.96 |
+| 2 KB non-ASCII | 3740 | 137.63 |
+### Python run 4: python -I bench/scrub_baseline.py
+| input | bytes | us/call (Python re) |
+|---|---|---|
+| typical log line | 164 | 16.44 |
+| 2 KB ASCII | 2025 | 160.81 |
+| 2 KB non-ASCII | 3740 | 138.00 |
+### Python run 5: python -I bench/scrub_baseline.py
+| input | bytes | us/call (Python re) |
+|---|---|---|
+| typical log line | 164 | 17.17 |
+| 2 KB ASCII | 2025 | 165.02 |
+| 2 KB non-ASCII | 3740 | 229.03 |
