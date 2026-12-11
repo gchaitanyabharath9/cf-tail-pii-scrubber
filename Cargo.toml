@@ -7,6 +7,8 @@ authors = ["Chaitanya Bharath Gopu"]
 license = "Apache-2.0"
 description = "Dependency-free log scrubber (query secrets, Bearer tokens, emails) usable from Cloudflare Tail Workers compiled to WASM, or natively."
 repository = "https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber"
+homepage = "https://github.com/gchaitanyabharath9/cf-tail-pii-scrubber"
+documentation = "https://docs.rs/cf-tail-pii-scrubber"
 keywords = ["pii", "redaction", "logging", "cloudflare", "wasm"]
 categories = ["text-processing", "wasm"]
 

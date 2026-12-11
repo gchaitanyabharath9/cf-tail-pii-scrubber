@@ -2,7 +2,7 @@ CPU: 13th Gen Intel(R) Core(TM) i9-13950HX
 OS: Microsoft Windows 11 Pro 10.0.26300
 Toolchain: rustc 1.97.1, Python 3.14.11
 Date: 2026-12-10
-Note: quiet machine after restart; background: quant-execution-gateway ~2%. Windows CPU load (Win32_Processor.LoadPercentage, 4 samples 1 s apart) before each series: Rust bench 5,11,8,4 %; Python baseline 4,1,2 % (one sample returned empty). Release binaries were built before any series. Medians are reported in the README.
+Note: quiet machine after restart; background: one long-running local service ~2%. Windows CPU load (Win32_Processor.LoadPercentage, 4 samples 1 s apart) before each series: Rust bench 5,11,8,4 %; Python baseline 4,1,2 % (one sample returned empty). Release binaries were built before any series. Medians are reported in the README.
 Commands (from the repo root): cargo run --release --example bench  (5 runs);  python -I bench/scrub_baseline.py  (5 runs, C:/Python314/python.exe)
 
 ### Rust run 1: cargo run --release --example bench

@@ -12,6 +12,14 @@ let s = scrub_and_truncate("GET /cb?token=abc&ok=1 alice@example.com Bearer eyJh
 assert_eq!(s, "GET /cb?token=[REDACTED]&ok=1 [REDACTED_EMAIL] Bearer [REDACTED]");
 ```
 
+## Install
+
+```bash
+cargo add cf-tail-pii-scrubber
+```
+
+No dependencies; builds for native targets and `wasm32-unknown-unknown`.
+
 ## What it redacts
 
 - values of `token=`, `access_token=`, `code=`, `secret=`, `password=`, `api_key=`, `email=` when the key begins a token (after `?`, `&`, space or a quote, case-insensitive; `error_code=` is left alone);
