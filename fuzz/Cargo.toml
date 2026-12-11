@@ -1,0 +1,23 @@
+[package]
+name = "cf-tail-pii-scrubber-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+cf-tail-pii-scrubber = { path = ".." }
+
+# Not part of the parent package or its workspace.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "scrub"
+path = "fuzz_targets/scrub.rs"
+test = false
+doc = false
+bench = false
