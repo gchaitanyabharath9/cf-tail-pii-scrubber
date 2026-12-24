@@ -3,7 +3,7 @@
 ## Unreleased
 - CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
 
-## 0.2.2 - 2026-12-17
+## 0.2.2 - 2026-12-24
 No change to what the scrubber redacts: the source changes are formatting only.
 - Formatting (`cargo fmt`) and a lint-clean build (`clippy -D warnings`); CI now checks fmt, clippy, an MSRV build, `cargo audit` and the wasm32 build.
 - Declared `rust-version = "1.82"`; `homepage` and `documentation` links added to the package metadata.
