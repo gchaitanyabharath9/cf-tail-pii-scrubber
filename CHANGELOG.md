@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
 
 ## 0.2.2 - 2026-12-17
 No change to what the scrubber redacts: the source changes are formatting only.
