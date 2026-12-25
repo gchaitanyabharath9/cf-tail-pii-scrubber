@@ -1,9 +1,13 @@
 # Changelog
 
 ## Unreleased
-- Formatting (`cargo fmt`) and a lint-clean build (`clippy -D warnings`); CI now checks fmt, clippy, an MSRV build, `cargo audit` and the wasm32 build.
-- Declared `rust-version = "1.82"`.
 - CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
+
+## 0.2.2 - 2026-12-24
+No change to what the scrubber redacts: the source changes are formatting only.
+- Formatting (`cargo fmt`) and a lint-clean build (`clippy -D warnings`); CI now checks fmt, clippy, an MSRV build, `cargo audit` and the wasm32 build.
+- Declared `rust-version = "1.82"`; `homepage` and `documentation` links added to the package metadata.
+- README: install section and status badges; benchmark figures re-measured with min to max ranges and stated as one machine.
 
 ## 0.2.1 - 2026-12-06
 - The email masker redacts only the address; `#![forbid(unsafe_code)]`; Python baseline, scaling benchmark, demo and diagrams.
