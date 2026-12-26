@@ -81,10 +81,42 @@ fn documented_gaps() {
         scrub("card 4111111111111111").contains("4111111111111111"),
         "card numbers are not detected"
     );
-    assert!(
-        scrub("AKIAIOSFODNN7EXAMPLE").contains("AKIA"),
-        "AWS key shapes are not detected"
-    );
+}
+
+/// Obviously fake ids, joined at run time so secret scanners stay quiet.
+fn fake_key_id(prefix: &str) -> String {
+    [prefix, "FAKEFAKE", "FAKE2345"].concat()
+}
+
+#[test]
+fn aws_access_key_ids() {
+    for prefix in ["AKIA", "ASIA"] {
+        let id = fake_key_id(prefix);
+        assert_eq!(scrub(&id), "[REDACTED_AWS_KEY_ID]");
+        let line = format!("id={id}, again \"{id}\" é{id}.");
+        let s = scrub_and_truncate(&line);
+        assert_eq!(
+            s,
+            "id=[REDACTED_AWS_KEY_ID], again \"[REDACTED_AWS_KEY_ID]\" é[REDACTED_AWS_KEY_ID]."
+        );
+        assert_eq!(scrub(&s), s);
+        assert_eq!(scrub(&format!("{id}@example.com")), "[REDACTED_EMAIL]");
+    }
+}
+
+#[test]
+fn tokens_that_only_resemble_aws_key_ids_are_left_alone() {
+    let id = fake_key_id("AKIA");
+    for keep in [
+        format!("{id}A"),        // longer
+        format!("{id}_x"),       // longer
+        format!("X{id}"),        // not at a word start
+        id[..19].to_string(),    // shorter
+        id.replace('2', "1"),    // 1 is outside A-Z and 2-7
+        id.to_ascii_lowercase(), // wrong case
+    ] {
+        assert_eq!(scrub(&keep), keep);
+    }
 }
 
 #[test]

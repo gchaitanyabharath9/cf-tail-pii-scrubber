@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Redact AWS access key ids (`AKIA…` / `ASIA…`, whole words only) as `[REDACTED_AWS_KEY_ID]`.
 - CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
 
 ## 0.2.2 - 2026-12-24

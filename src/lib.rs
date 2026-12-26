@@ -5,7 +5,8 @@
 //! 1. values of sensitive `key=` parameters (`token`, `access_token`, `code`, `secret`,
 //!    `password`, `api_key`, `email`) when the key starts a token (after `?`, `&`, space or a quote);
 //! 2. the value after `Bearer ` (case-insensitive);
-//! 3. email-shaped words (`local@domain.tld`).
+//! 3. email-shaped words (`local@domain.tld`);
+//! 4. AWS access key ids (`AKIA` or `ASIA` and 16 characters from `A-Z` and `2-7`, as a whole word).
 //!
 //! It is a data-minimisation aid, not a PII detector: see the "Limits" section of the README.
 //! No allocation beyond the output `String`; runs in linear time.
@@ -71,7 +72,40 @@ pub fn scrub(input: &str) -> String {
         out.push(ch);
         i += ch.len_utf8();
     }
-    mask_emails(&out)
+    mask_aws_key_ids(mask_emails(&out))
+}
+
+/// Replace each whole-word AWS access key id with a marker. Runs after the email
+/// masker, so an address whose local part looks like a key is still masked whole.
+fn mask_aws_key_ids(s: String) -> String {
+    const LEN: usize = 20;
+    let bytes = s.as_bytes();
+    let is_word = |b: &u8| b.is_ascii_alphanumeric() || *b == b'_';
+    let mut out = String::new();
+    let (mut last, mut i) = (0, 0);
+    while i + LEN <= bytes.len() {
+        let token = &bytes[i..i + LEN];
+        if (token.starts_with(b"AKIA") || token.starts_with(b"ASIA"))
+            && token[4..]
+                .iter()
+                .all(|b| matches!(b, b'A'..=b'Z' | b'2'..=b'7'))
+            && !bytes[..i].last().is_some_and(is_word)
+            && !bytes.get(i + LEN).is_some_and(is_word)
+        {
+            // The token is ASCII, so both cuts are on char boundaries.
+            out.push_str(&s[last..i]);
+            out.push_str("[REDACTED_AWS_KEY_ID]");
+            i += LEN;
+            last = i;
+        } else {
+            i += 1;
+        }
+    }
+    if last == 0 {
+        return s;
+    }
+    out.push_str(&s[last..]);
+    out
 }
 
 /// Replace each `local@domain.tld` with a marker, touching only the address itself.
