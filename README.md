@@ -25,11 +25,12 @@ No dependencies; builds for native targets and `wasm32-unknown-unknown`.
 - values of `token=`, `access_token=`, `code=`, `secret=`, `password=`, `api_key=`, `email=` when the key begins a token (after `?`, `&`, space or a quote, case-insensitive; `error_code=` is left alone);
 - the value after `Bearer `;
 - email-shaped words;
+- AWS access key ids: `AKIA` or `ASIA` followed by 16 characters from `A-Z` and `2-7`, as a whole word (letters, digits or `_` on either side stop the match);
 - messages are capped at 2,048 bytes on a char boundary.
 
 ## Tests and measurements
 
-`cargo test`: 13 tests (all keys, case-insensitivity, token-boundary rule, emails inside URLs and with trailing punctuation, Unicode safety, truncation, idempotence, a many-`@` stress input, and the documented gaps below). The crate has `#![forbid(unsafe_code)]` and no dependencies. `cargo build --release --target wasm32-unknown-unknown` is checked in CI. `cargo run --example demo` prints before/after for realistic lines.
+`cargo test`: 15 tests (all keys, case-insensitivity, token-boundary rule, emails inside URLs and with trailing punctuation, Unicode safety, truncation, idempotence, a many-`@` stress input, and the documented gaps below). The crate has `#![forbid(unsafe_code)]` and no dependencies. `cargo build --release --target wasm32-unknown-unknown` is checked in CI. `cargo run --example demo` prints before/after for realistic lines.
 
 `cargo run --release --example bench` and `python bench/scrub_baseline.py`, on one machine (Intel i9-13950HX, Windows 11), rustc 1.97.1, Python 3.14.11; native, not a Workers measurement. Median of 5 runs each (min to max in brackets), measured 2026-12-10; raw output in [`upgrade-evidence/bench.txt`](upgrade-evidence/bench.txt):
 
@@ -47,7 +48,7 @@ v0.2.0 replaced a per-position prefix check that fell back to lower-casing the e
 
 ## Limits (read before relying on it)
 
-This is a data-minimisation aid, **not** a PII detector and **not** a compliance control. By design and by test (`documented_gaps`) it does **not** catch JSON key/value pairs such as `{"password":"x"}`, card numbers, AWS key shapes, names, addresses or IP addresses. Scrub at the source where you can, and log less.
+This is a data-minimisation aid, **not** a PII detector and **not** a compliance control. By design and by test (`documented_gaps`) it does **not** catch JSON key/value pairs such as `{"password":"x"}`, card numbers, AWS secret access keys or session tokens (only the access key id is matched), names, addresses or IP addresses. Scrub at the source where you can, and log less.
 
 ## Author
 
