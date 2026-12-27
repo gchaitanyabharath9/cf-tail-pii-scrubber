@@ -32,7 +32,7 @@ No dependencies; builds for native targets and `wasm32-unknown-unknown`.
 
 `cargo test`: 15 tests (all keys, case-insensitivity, token-boundary rule, emails inside URLs and with trailing punctuation, Unicode safety, truncation, idempotence, a many-`@` stress input, and the documented gaps below). The crate has `#![forbid(unsafe_code)]` and no dependencies. `cargo build --release --target wasm32-unknown-unknown` is checked in CI. `cargo run --example demo` prints before/after for realistic lines.
 
-`cargo run --release --example bench` and `python bench/scrub_baseline.py`, on one machine (Intel i9-13950HX, Windows 11), rustc 1.97.1, Python 3.14.11; native, not a Workers measurement. Median of 5 runs each (min to max in brackets), measured 2026-12-10; raw output in [`upgrade-evidence/bench.txt`](upgrade-evidence/bench.txt):
+`cargo run --release --example bench` and `python bench/scrub_baseline.py`, on one machine (Intel i9-13950HX, Windows 11), rustc 1.97.1, Python 3.14.11; native, not a Workers measurement. Median of 5 runs each (min to max in brackets), measured 2026-12-10, before 0.3.0 added AWS access key id redaction; raw output in [`upgrade-evidence/bench.txt`](upgrade-evidence/bench.txt):
 
 | input | bytes | Rust | Python `re` baseline | ratio of medians |
 | :--- | ---: | ---: | ---: | ---: |
