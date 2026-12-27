@@ -22,7 +22,7 @@ dependencies = [
 
 [[package]]
 name = "cf-tail-pii-scrubber"
-version = "0.2.1"
+version = "0.3.0"
 
 [[package]]
 name = "cf-tail-pii-scrubber-fuzz"
