@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security scan, 2026-12-29 (not released)
+
+- fix(security): address the 2026-12-28 scan findings (#19)
+- chore(deps): bump the github_actions group with 4 updates (#20)
+
+
 ## 0.3.0 - 2026-12-27
 - Redact AWS access key ids (`AKIA…` / `ASIA…`, whole words only) as `[REDACTED_AWS_KEY_ID]`.
 - CI: CodeQL analysis of the Rust code on pull requests, pushes to main and weekly.
